@@ -8,6 +8,7 @@ use App\Http\Controllers\SiteController;
 use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\OgpController;
 
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
@@ -15,6 +16,11 @@ use Illuminate\Http\Request;
 Route::get('/', function () {
     return view('home');
 })->name("home");
+
+// ホーム（ログインなし）用: OGP画像の URL を返す。使いすぎ防止で、1分に10回まで
+Route::get('/ogp', [OgpController::class, 'show'])
+    ->middleware('throttle:10,1')
+    ->name('ogp.show');
 
 Route::controller(UserAuthController::class)->group(function () {
     Route::middleware('guest')->group(function () {
