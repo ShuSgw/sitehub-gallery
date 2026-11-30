@@ -21,7 +21,9 @@
     <header class="bg-black py-5 fixed w-full z-30">
         <div class="max-w-4xl mx-auto px-4 flex items-center justify-between">
             <h1 class="text-lg font-semibold text-white">
-                <a href="{{ route('home') }}" class="hover:underline whitespace-nowrap mr-">サイト置き場</a>
+                {{-- ログイン中はダッシュボード、ログインしていないときはホームへ --}}
+                <a href="{{ auth()->check() ? route('user.dashboard') : route('home') }}"
+                    class="hover:underline whitespace-nowrap mr-">サイト置き場</a>
             </h1>
             <div class="relative">
                 <x-heroicon-o-bars-3 class="{{ $iconPosition }} {{ $iconStyle }}" @click="open = true"

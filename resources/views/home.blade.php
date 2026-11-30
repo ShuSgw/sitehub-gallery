@@ -32,7 +32,7 @@
             <form @submit.prevent="add()" novalidate
                 class="mb-3 flex flex-col gap-3 rounded-xl bg-white p-4 shadow-sm md:flex-row md:items-start">
                 <input type="text" x-model="form.name" @input="error = ''" placeholder="サイト名"
-                    class="{{ $inputClass }} md:w-1/3">
+                    class="{{ $inputClass }} md:w-1/3">ｆ
                 <input type="url" x-model="form.url" @input="error = ''" placeholder="https://example.com"
                     class="{{ $inputClass }} md:flex-1">
                 <button
