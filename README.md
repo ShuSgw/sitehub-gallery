@@ -19,7 +19,7 @@
 
 ## 技術スタック
 
-- Laravel 12
+- Laravel 13
 - MySQL
 - Blade
 - Tailwind CSS
