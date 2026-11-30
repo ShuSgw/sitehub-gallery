@@ -1,19 +1,25 @@
 // ホーム用: ログインしない人向けに、ブラウザの localStorage へサイトを保存する
 const GUEST_KEY = "sitehub.guestSites.v1";
+const CATEGORY_KEY = "sitehub.guestCategories.v1";
 
 export default (ogpUrl) => ({
     ogpUrl,
     sites: [],
+    categories: [],
+    categoryForm: "", // カテゴリ追加の入力
+    filterCategoryId: null, // 絞り込み中のカテゴリ（null なら、すべて）
     form: {
         name: "",
         url: "",
     }, // 追加フォームの入力
     editing: null, // 編集中のサイト（null なら、一覧を表示）
+    managing: false,
     error: "",
 
     // 画面が出たときに、1回だけ動く（保存済みのデータを読み込む）
     init() {
         this.sites = this.load();
+        this.categories = this.loadCategories();
     },
 
     // localStorage から読む（壊れたデータや、使えない環境でも、空の配列を返す）
@@ -95,6 +101,7 @@ export default (ogpUrl) => ({
             memo: "",
             createdAt: new Date().toISOString(),
             updatedAt: null,
+            categoryId: null,
         });
 
         // 保存に失敗したら、入れたものを取り消して、知らせる
@@ -107,9 +114,110 @@ export default (ogpUrl) => ({
 
         this.form = { name: "", url: "" };
         this.error = "";
-
         // 裏で、OGP画像を取りに行く（待たずに、画面は先に進む）
         this.fetchOgp(id);
+    },
+
+    // ----- カテゴリ -----
+
+    // カテゴリを localStorage から読む
+    loadCategories() {
+        try {
+            const raw = localStorage.getItem(CATEGORY_KEY);
+            const list = raw ? JSON.parse(raw) : [];
+            return Array.isArray(list) ? list : [];
+        } catch {
+            return [];
+        }
+    },
+
+    // カテゴリを localStorage へ書く（成功したら true）
+    saveCategories() {
+        try {
+            localStorage.setItem(CATEGORY_KEY, JSON.stringify(this.categories));
+            return true;
+        } catch {
+            return false;
+        }
+    },
+
+    // カテゴリを追加する
+    addCategory() {
+        const name = this.categoryForm.trim();
+        if (!name) {
+            this.error = "カテゴリ名を入力してください";
+            return;
+        }
+        if (name.length > 30) {
+            this.error = "カテゴリ名は30文字までです";
+            return;
+        }
+        if (this.categories.length >= 20) {
+            this.error = "カテゴリは20個までです";
+            return;
+        }
+        if (this.categories.some((c) => c.name === name)) {
+            this.error = "同じ名前のカテゴリが、すでにあります";
+            return;
+        }
+
+        this.categories.push({
+            id: crypto.randomUUID
+                ? crypto.randomUUID()
+                : Date.now().toString(36),
+            name,
+        });
+
+        // 保存に失敗したら、取り消して、知らせる
+        if (!this.saveCategories()) {
+            this.categories.pop();
+            this.error =
+                "保存できませんでした（ブラウザの保存領域が使えない、または満杯です）";
+            return;
+        }
+        this.categoryForm = "";
+        this.error = "";
+    },
+
+    // カテゴリを消す（そのカテゴリのサイトは、「未分類」に戻す）
+    removeCategory(id) {
+        this.categories = this.categories.filter((c) => c.id !== id);
+        this.sites.forEach((site) => {
+            if (site.categoryId === id) site.categoryId = null;
+        });
+        if (this.filterCategoryId === id) this.filterCategoryId = null;
+        this.saveCategories();
+        this.save();
+    },
+
+    // カテゴリ管理の画面を開く・閉じる（編集中なら、閉じたあと、編集画面に戻る）
+    openCategories() {
+        this.managing = true;
+        this.error = "";
+        window.scrollTo({ top: 0 });
+    },
+    closeCategories() {
+        this.managing = false;
+        this.error = "";
+    },
+
+    // そのカテゴリを使っているサイトの数
+    countSites(categoryId) {
+        return this.sites.filter((site) => site.categoryId === categoryId)
+            .length;
+    },
+
+    // カテゴリの ID から、名前を返す（なければ null）
+    categoryName(id) {
+        return this.categories.find((c) => c.id === id)?.name ?? null;
+    },
+
+    // 絞り込み後の一覧（カテゴリが選ばれていなければ、すべて）
+    get visibleSites() {
+        if (!this.filterCategoryId) return this.sites;
+        return this.sites.filter(
+            (site) => site.categoryId === this.filterCategoryId,
+        );
     },
 
     // 編集画面を開く（元のデータを、コピーして編集する）
@@ -119,6 +227,7 @@ export default (ogpUrl) => ({
             name: site.name,
             url: site.url,
             memo: site.memo ?? "",
+            categoryId: site.categoryId ?? "", // 未分類は、空文字
         };
         this.error = "";
         window.scrollTo({ top: 0 });
@@ -153,6 +262,13 @@ export default (ogpUrl) => ({
             return;
         }
 
+        // 選ばれたカテゴリが、実在するかを確かめる（なければ、未分類）
+        const categoryId = this.categories.some(
+            (c) => c.id === this.editing.categoryId,
+        )
+            ? this.editing.categoryId
+            : null;
+
         // URL が変わったか（変わったら、OGP画像を取り直す）
         const urlChanged = site.url !== result.url;
         // 保存に失敗したら、元の値に戻す
@@ -162,6 +278,7 @@ export default (ogpUrl) => ({
             url: result.url,
             memo,
             updatedAt: new Date().toISOString(),
+            categoryId,
             ogImageUrl: urlChanged ? undefined : site.ogImageUrl,
         });
         if (!this.save()) {
