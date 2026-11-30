@@ -39,4 +39,11 @@ class Site extends Model
     {
         return $this->belongsTo(Category::class);
     }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Site $site) {
+            $site->updated_at = null;
+        });
+    }
 }

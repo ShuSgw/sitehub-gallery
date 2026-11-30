@@ -53,7 +53,9 @@
             </tbody>
         </table>
 
-        <form action="{{ route('categories.store') }}" method="POST" class="{{ $formClass }}">
+        {{-- 送信中は loading = true にして、ボタンを「追加中…」に変える（戻るボタンで戻ったときは解除） --}}
+        <form action="{{ route('categories.store') }}" method="POST" x-data="{ loading: false }" @submit="loading = true"
+            @pageshow.window="loading = false" class="{{ $formClass }}">
             @csrf
             <div>
                 <input type="text" name="name" id="name" class="{{ $inputClass }}" placeholder="カテゴリ名"
@@ -63,8 +65,17 @@
                 @enderror
 
 
-                <button type="submit"
-                    class="w-full py-2 px-4 bg-blue-500 text-white rounded hover:bg-blue-600 transition mt-5">追加</button>
+                <button type="submit" :disabled="loading"
+                    class="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded bg-blue-500 px-4 py-2 text-white transition hover:bg-blue-600 active:scale-95 disabled:cursor-wait disabled:opacity-70">
+                    {{-- くるくる回るアイコン（送信中だけ表示） --}}
+                    <svg x-show="loading" x-cloak class="size-4 animate-spin" xmlns="http://www.w3.org/2000/svg"
+                        fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+                        </circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                    </svg>
+                    <span x-text="loading ? '追加中…' : '追加'">追加</span>
+                </button>
             </div>
         </form>
     @endsection

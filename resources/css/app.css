@@ -13,6 +13,76 @@
         "Noto Color Emoji";
 }
 
+/* ページ遷移のアニメーション（View Transitions）
+   対応していないブラウザでは、何も起きず、普通に切り替わる */
+@view-transition {
+    navigation: auto;
+}
+
+/* ヘッダーは動かさず、中身（main）だけをフェードさせる */
+header {
+    view-transition-name: site-header;
+}
+main {
+    view-transition-name: site-main;
+}
+
+/* スクロールバーの場所を、いつも確保しておく（ページごとの出入りによる、横ずれを防ぐ） */
+html {
+    scrollbar-gutter: stable;
+}
+
+/* 位置・大きさの「つなぎ」アニメーションを止める（透明度の変化だけにする） */
+::view-transition-group(site-main),
+::view-transition-group(site-header),
+::view-transition-group(page-loader) {
+    animation: none;
+}
+
+/* 位置は動かさず、透明度だけを変える */
+@keyframes page-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+@keyframes page-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+::view-transition-old(site-main) {
+    animation: page-fade-out 0.2s ease-in both;
+}
+::view-transition-new(site-main) {
+    animation: page-fade-in 0.4s ease-out both;
+}
+
+/* 中央のローディングは、ページが切り替わるとき、すっと消える */
+#page-loader {
+    view-transition-name: page-loader;
+}
+::view-transition-old(page-loader) {
+    animation: page-fade-out 0.2s ease-in both;
+}
+::view-transition-new(page-loader) {
+    animation: none;
+    opacity: 0;
+}
+
+/* 「アニメーションを減らす」設定の人には、動かさない */
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+}
+
+/* Alpine.js の初期化が終わるまで、x-cloak の付いた要素を隠す */
+[x-cloak] {
+    display: none !important;
+}
+
 @keyframes slideIn {
     from {
         transform: translateX(100%);

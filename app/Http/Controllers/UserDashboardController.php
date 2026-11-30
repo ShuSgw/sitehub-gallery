@@ -39,11 +39,12 @@ class UserDashboardController extends Controller
                 }
             );
 
-        // 決められた3種類だけを受け付ける（それ以外は「新しい順」）
+        // 決められた4種類だけを受け付ける（それ以外は「追加が新しい順」）
         match ($sort) {
-            'oldest' => $query->oldest()->oldest('id'),
-            'name'   => $query->orderBy('name'),
-            default  => $query->latest()->latest('id'),
+            'updated' => $query->latest('updated_at')->latest('id'),
+            'oldest'  => $query->oldest()->oldest('id'),
+            'name'    => $query->orderBy('name'),
+            default   => $query->latest()->latest('id'),
         };
 
         $sites = $query->get();

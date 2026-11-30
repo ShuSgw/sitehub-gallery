@@ -1,4 +1,4 @@
-<aside x-show="open" x-transition:enter="transition duration-300" x-transition:enter-start="translate-x-full"
+<aside x-show="open" x-cloak x-transition:enter="transition duration-300" x-transition:enter-start="translate-x-full"
     x-transition:enter-end="translate-x-0" x-transition:leave="transition duration-300"
     x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full"
     class="fixed right-0 top-0 z-50 h-full w-80 bg-black shadow-xl py-6">

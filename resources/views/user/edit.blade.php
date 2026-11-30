@@ -32,7 +32,9 @@
                     <x-heroicon-o-photo class="size-10" />
                 @endif
             </a>
-            <form action="{{ route('sites.update', $site->id) }}" method="POST" class="{{ $formClass }}">
+            {{-- 送信中は loading = true にして、ボタンを「更新中…」に変える（戻るボタンで戻ったときは解除） --}}
+            <form action="{{ route('sites.update', $site->id) }}" method="POST" x-data="{ loading: false }"
+                @submit="loading = true" @pageshow.window="loading = false" class="{{ $formClass }}">
                 @csrf
                 @method('PATCH')
                 <div class="flex items-center gap-3">
@@ -66,7 +68,8 @@
                         // $site->category_id: 初めて開いたときの、DBに保存されている値
                         $selectedId = old('category_id', $site->category_id);
                     @endphp
-                    <select name="category_id" id="category_id" class="{{ $inputClass }} flex-1 bg-white text-gray-900 scheme-light">
+                    <select name="category_id" id="category_id"
+                        class="{{ $inputClass }} flex-1 bg-white text-gray-900 scheme-light">
                         <option value="" disabled @selected(!$selectedId)>未選択</option>
                         @foreach ($categories as $category)
                             <option value="{{ $category->id }}" @selected($selectedId == $category->id)>
@@ -79,13 +82,23 @@
                     <a href="{{ route('categories.index', ['site' => $site->id]) }}"
                         class="text-blue-500 underline hover:no-underline">カテゴリ追加</a>
                 </div>
-                <button class="w-full bg-cyan-500 text-white py-2 rounded">更新</button>
+                <button :disabled="loading"
+                    class="flex w-full cursor-pointer items-center justify-center gap-2 rounded bg-cyan-500 py-2 text-white transition hover:bg-cyan-600 active:scale-95 disabled:cursor-wait disabled:opacity-70">
+                    {{-- くるくる回るアイコン（送信中だけ表示） --}}
+                    <svg x-show="loading" x-cloak class="size-4 animate-spin" xmlns="http://www.w3.org/2000/svg"
+                        fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+                        </circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                    </svg>
+                    <span x-text="loading ? '更新中…' : '更新'">更新</span>
+                </button>
             </form>
         </div>
         <div class="flex-1">
             <h3 class="text-lg font-bold mb-2">ログ</h3>
             <p class="text-sm text-gray-500">作成日: {{ $site->created_at->format('Y/m/d H:i') }}</p>
-            <p class="text-sm text-gray-500">最終更新日: {{ $site->updated_at->format('Y/m/d H:i') }}</p>
+            <p class="text-sm text-gray-500">最終更新日: {{ $site->updated_at?->format('Y/m/d H:i') ?? '—' }}</p>
             <p class="text-sm text-gray-500 mt-4">スクリーンショット:
                 @if ($site->screenshot_path)
                     取得済み
