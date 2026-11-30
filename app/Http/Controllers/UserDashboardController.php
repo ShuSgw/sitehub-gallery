@@ -27,15 +27,26 @@ class UserDashboardController extends Controller
         // $sites = $user->sites()->get();
 
 
-        $sites = $user->sites()
+        // 並べ替えの指定（なければ「新しい順」）
+        $sort = $request->query('sort', 'newest');
+
+        $query = $user->sites()
             ->with('category')
             ->when(
                 $request->category,
                 function ($query, $categoryId) {
                     $query->where('category_id', $categoryId);
                 }
-            )
-            ->get();
+            );
+
+        // 決められた3種類だけを受け付ける（それ以外は「新しい順」）
+        match ($sort) {
+            'oldest' => $query->oldest()->oldest('id'),
+            'name'   => $query->orderBy('name'),
+            default  => $query->latest()->latest('id'),
+        };
+
+        $sites = $query->get();
 
         $categories = $user->categories()->get();
 
@@ -49,7 +60,8 @@ class UserDashboardController extends Controller
             'sites',
             'categories',
             'greeting',
-            'screenshotCount'
+            'screenshotCount',
+            'sort'
         ));
     }
 }

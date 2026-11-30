@@ -17,6 +17,12 @@
     $activeStyle = 'bg-black border-black text-white';
     $normalStyle = 'bg-white border-gray-300 text-gray-700 hover:bg-gray-100';
     $currentCategoryId = request('category');
+
+    $sortOptions = [
+        'newest' => '新しい順',
+        'oldest' => '古い順',
+        'name' => '名前順',
+    ];
 @endphp
 
 {{-- contentセクション（複数行なので endsection を使う） --}}
@@ -25,7 +31,8 @@
     <h3 class="text-lg font-bold mb-6">登録済みサイト</h3>
     <p class="text-sm text-gray-500 mb-4">今月のスクリーンショット: {{ $screenshotCount }} 回</p>
 
-    <div class="flex flex-wrap gap-2 mb-4">
+    <div class="flex flex-wrap items-center gap-2 mb-4">
+        <span class="text-sm text-gray-500">カテゴリ:</span>
         @if ($currentCategoryId)
             <a href="{{ route('user.dashboard') }}" class="{{ $baseStyle }} {{ $normalStyle }}">すべて</a>
         @else
@@ -42,7 +49,13 @@
             @endif
         @endforeach
     </div>
-
+    <div class="flex flex-wrap items-center gap-2 mb-4">
+        <span class="text-sm text-gray-500">並べ替え:</span>
+        @foreach ($sortOptions as $key => $label)
+            <a href="{{ route('user.dashboard', array_filter(['category' => $currentCategoryId, 'sort' => $key])) }}"
+                class="{{ $baseStyle }} {{ $sort === $key ? $activeStyle : $normalStyle }}">{{ $label }}</a>
+        @endforeach
+    </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
         @forelse ($sites as $site)
             <div class="flex flex-col rounded overflow-hidden shadow-lg bg-white">
