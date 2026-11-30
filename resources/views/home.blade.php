@@ -12,16 +12,10 @@
 @section('content')
     <p>シンプルに気に入ったサイトを保存して行くサイトです。</p>
     <p class="mt-2 text-sm leading-relaxed text-gray-500">
-        登録なしで、すぐに使えます。保存先はこのブラウザの中だけなので、ブラウザのデータを消すと消えます。
-        @guest
-            ずっと保存するには、<a href="{{ route('register.form') }}"
-                class="font-medium text-cyan-600 underline hover:no-underline">アカウントを作成</a>してください。
-        @else
-            ずっと保存したいサイトは、<a href="{{ route('user.dashboard') }}"
-                class="font-medium text-cyan-600 underline hover:no-underline">ダッシュボード</a>から登録できます。
-        @endguest
+        登録なしで使えます。保存先はこのブラウザの中だけなので、ブラウザのデータを消すと消えます。
+        <a href="{{ route('register.form') }}"
+            class="font-medium text-cyan-600 underline hover:no-underline">アカウント登録</a>すると、ずっと保存できます。
     </p>
-
     {{-- ログインなしで使える。保存場所は、このブラウザだけ（localStorage） --}}
     <div x-data="guestSites('{{ route('ogp.show', [], false) }}')" class="mt-8">
 
@@ -56,6 +50,18 @@
                 </template>
             </div>
 
+            {{-- 並べ替え（ダッシュボードと同じ4種類。スマホは横スクロール、PCは折り返し） --}}
+            <div x-show="sites.length > 1" x-cloak
+                class="mt-2 flex items-center gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible">
+                <span class="shrink-0 text-xs text-gray-500">並べ替え</span>
+                <template x-for="option in sortOptions" :key="option.key">
+                    <button @click="sort = option.key" x-text="option.label"
+                        :class="sort === option.key ? 'border-black bg-black text-white' :
+                            'border-gray-300 bg-white text-gray-700 hover:bg-gray-100'"
+                        class="shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-3 py-1 text-sm transition"></button>
+                </template>
+            </div>
+
             {{-- カード一覧 --}}
             <div class="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3">
                 <template x-for="site in visibleSites" :key="site.id">
@@ -85,11 +91,24 @@
                             <p x-text="site.url" class="mt-1 truncate text-xs text-gray-400"></p>
                             <p x-show="site.memo" x-text="site.memo" class="mt-2 line-clamp-3 text-sm text-gray-500"></p>
                         </div>
-                        <div class="flex justify-end gap-2 px-5 pb-4 pt-2">
-                            <button @click="remove(site.id)"
-                                class="cursor-pointer whitespace-nowrap rounded-lg border border-red-500 px-3 py-1 text-sm text-red-500 transition hover:bg-red-500 hover:text-white active:scale-95">消去</button>
-                            <button @click="startEdit(site)"
-                                class="cursor-pointer whitespace-nowrap rounded-lg border border-blue-500 px-3 py-1 text-sm text-blue-500 transition hover:bg-blue-500 hover:text-white active:scale-95">編集</button>
+                        {{-- フッター: 左に追加日・更新日（アイコン付き）、右にボタン（ダッシュボードと同じ） --}}
+                        <div class="mx-5 flex items-center justify-between gap-3 border-t border-gray-100 py-3">
+                            <div class="space-y-1 text-[11px] leading-none text-gray-400">
+                                <p class="flex items-center gap-1" title="追加日">
+                                    <x-heroicon-o-calendar-days class="size-3.5 shrink-0" />
+                                    <span x-text="formatDate(site.createdAt)"></span>
+                                </p>
+                                <p class="flex items-center gap-1" title="更新日">
+                                    <x-heroicon-o-arrow-path class="size-3.5 shrink-0" />
+                                    <span x-text="formatDate(site.updatedAt)"></span>
+                                </p>
+                            </div>
+                            <div class="flex shrink-0 gap-2">
+                                <button @click="remove(site.id)"
+                                    class="cursor-pointer whitespace-nowrap rounded-lg border border-red-500 px-3 py-1 text-sm text-red-500 transition hover:bg-red-500 hover:text-white active:scale-95">消去</button>
+                                <button @click="startEdit(site)"
+                                    class="cursor-pointer whitespace-nowrap rounded-lg border border-blue-500 px-3 py-1 text-sm text-blue-500 transition hover:bg-blue-500 hover:text-white active:scale-95">編集</button>
+                            </div>
                         </div>
                     </div>
                 </template>
@@ -124,7 +143,8 @@
                     </div>
                     <div class="flex items-center gap-3">
                         <label class="w-16 shrink-0 whitespace-nowrap">カテゴリ</label>
-                        <select x-model="editing.categoryId" class="{{ $inputClass }} bg-white text-gray-900 scheme-light">
+                        <select x-model="editing.categoryId"
+                            class="{{ $inputClass }} bg-white text-gray-900 scheme-light">
                             {{-- 選択肢は後から作られるので、:selected で、今のカテゴリを選んだ状態にする --}}
                             <option value="" :selected="!editing.categoryId">未分類</option>
                             <template x-for="category in categories" :key="category.id">

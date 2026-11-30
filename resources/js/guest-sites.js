@@ -8,6 +8,13 @@ export default (ogpUrl) => ({
     categories: [],
     categoryForm: "", // カテゴリ追加の入力
     filterCategoryId: null, // 絞り込み中のカテゴリ（null なら、すべて）
+    sort: "newest", // 並べ替え（ダッシュボードと同じ4種類）
+    sortOptions: [
+        { key: "newest", label: "追加が新しい順" },
+        { key: "updated", label: "更新が新しい順" },
+        { key: "oldest", label: "追加が古い順" },
+        { key: "name", label: "名前順" },
+    ],
     form: {
         name: "",
         url: "",
@@ -212,12 +219,48 @@ export default (ogpUrl) => ({
         return this.categories.find((c) => c.id === id)?.name ?? null;
     },
 
-    // 絞り込み後の一覧（カテゴリが選ばれていなければ、すべて）
+    // 絞り込みと並べ替えをした後の一覧（元の this.sites は、並べ替えない）
     get visibleSites() {
-        if (!this.filterCategoryId) return this.sites;
-        return this.sites.filter(
-            (site) => site.categoryId === this.filterCategoryId,
-        );
+        const list = this.filterCategoryId
+            ? this.sites.filter((s) => s.categoryId === this.filterCategoryId)
+            : [...this.sites];
+
+        // 日時の文字（ISO形式）を、比べられる数字にする（空なら null）
+        const time = (iso) => (iso ? new Date(iso).getTime() : null);
+        // 追加日の新しい順（同じ日時のときの、順番を安定させるために使う）
+        const byCreatedDesc = (a, b) =>
+            (time(b.createdAt) ?? 0) - (time(a.createdAt) ?? 0);
+
+        switch (this.sort) {
+            case "updated":
+                // 更新日の新しい順。一度も編集していないもの（空）は、後ろに並べる
+                return list.sort((a, b) => {
+                    const ta = time(a.updatedAt);
+                    const tb = time(b.updatedAt);
+                    if (ta === null && tb === null) return byCreatedDesc(a, b);
+                    if (ta === null) return 1;
+                    if (tb === null) return -1;
+                    return tb - ta;
+                });
+            case "oldest":
+                return list.sort((a, b) => -byCreatedDesc(a, b));
+            case "name":
+                return list.sort((a, b) => a.name.localeCompare(b.name, "ja"));
+            default:
+                return list.sort(byCreatedDesc);
+        }
+    },
+
+    // 日時の文字を、「2026/11/30」の形にする（空や、おかしな値なら「—」）
+    formatDate(iso) {
+        if (!iso) return "—";
+        const date = new Date(iso);
+        if (Number.isNaN(date.getTime())) return "—";
+        return date.toLocaleDateString("ja-JP", {
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+        });
     },
 
     // 編集画面を開く（元のデータを、コピーして編集する）
