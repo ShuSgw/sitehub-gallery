@@ -46,8 +46,6 @@ cp .env.example .env
 ./vendor/bin/sail npm install
 ```
 
-> **Note:** [Laravel Sail](https://laravel.com/docs/sail) 使用
-
 ### フロントエンド（Vite）
 
 `npm` コマンドは **必ず Sail コンテナ内で実行する**：
@@ -58,24 +56,23 @@ cp .env.example .env
 ./vendor/bin/sail npm run build    # 本番ビルド
 ```
 
-> **Note:** `node_modules` はホスト(Mac)とコンテナ(Linux)で共有されている。Vite はネイティブバイナリ(rolldown)を使い1プラットフォーム分しか入らないため、ホスト側で `npm` を実行すると `Cannot find native binding` でコンテナ側が壊れる（逆も同様）。バイナリが壊れたら該当環境で `rm -rf node_modules package-lock.json && npm install` で入れ直す。
-
 ## 開発予定
 
-- [ ] **定期更新**：一定期間ごとにスクリーンショットを自動更新
 - [x] ~~**カテゴリー機能**：サイトをカテゴリー分類して管理~~
-- [ ] **タグ機能**：サイトをタグ分類して管理
 - [x] ~~**スクリーンショット保存**：登録したサイトのスクリーンショットを自動保存~~
 - [x] ~~**プレビュー機能**：リスト画面からサイトの見た目を確認~~
+- [ ] **定期更新**：一定期間ごとにスクリーンショットを自動更新
+- [ ] **タグ機能**：サイトをタグ分類して管理
 - [ ] **通知機能**：公式ライン作製してそこから通知
 - [ ] **SNSログイン機能**
-- [ ] **公開カテゴリ**：
+- [ ] **公開カテゴリ**：公開カテゴリ機能追加してみんなで見れるカテゴリ枠を作成
+- [ ] **API作成**：thum.io には無料枠があるため、代わりのスクリーンショット API を自作する予定
 
 ## 開発環境・自動化
 
 GitHub Actions で以下を自動化予定：
 
-- [x] **Deploy自動化**：Actionで自動ビルドしてHostingerにデプロイ
+- [x] ~~**Deploy自動化**：Actionで自動ビルドしてHostingerにデプロイ~~
 
 ## ホスティング
 
