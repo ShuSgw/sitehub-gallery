@@ -19,12 +19,22 @@
 
 ## 技術スタック
 
-- Laravel 13
-- MySQL
-- Blade
-- Tailwind CSS
-- daisyui
-- Alpine.js
+![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-8.3+-777BB4?logo=php&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?logo=mysql&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+![daisyUI](https://img.shields.io/badge/daisyUI-5A0EF8?logo=daisyui&logoColor=white)
+![Alpine.js](https://img.shields.io/badge/Alpine.js-3-8BC0D0?logo=alpinedotjs&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?logo=githubactions&logoColor=white)
+
+| 分類 | 使っているもの |
+| --- | --- |
+| バックエンド | Laravel 13 / PHP |
+| データベース | MySQL（本番）/ SQLite（ローカル） |
+| フロントエンド | Blade / Tailwind CSS / daisyUI / Alpine.js / Vite |
+| 外部サービス | [thum.io](https://www.thum.io/)（スクリーンショット取得 API）/ Telegram（通知） |
+| デプロイ | GitHub Actions → Hostinger |
 
 ## ローカル設定
 
